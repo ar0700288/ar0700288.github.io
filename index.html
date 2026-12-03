@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ali Raza Bioinformatics</title>
+<meta name="description" content="Ali Raza, M.Sc. Bioinformatics student at Freie Universität Berlin. Multi-omics integration, cancer genomics, GWAS and machine learning for biomedical data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (max 1080px) with a GWAS Manhattan-plot hero, numbered sections, project cards with real metrics */
+:root{
+  --bg:#F5F7F8; --surface:#FFFFFF; --fg:#121820; --muted:#556170; --line:#DCE2E7;
+  --accent:#0B7A75; --accent-soft:#E1F1EF; --chrA:#0B7A75; --chrB:#8C9AA8; --sig:#C2412D;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1117; --surface:#151B23; --fg:#E7ECF1; --muted:#97A3B0; --line:#26303B;
+  --accent:#3CC3B4; --accent-soft:#12302E; --chrA:#3CC3B4; --chrB:#5A6876; --sig:#F07A62; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1117; --surface:#151B23; --fg:#E7ECF1; --muted:#97A3B0; --line:#26303B;
+  --accent:#3CC3B4; --accent-soft:#12302E; --chrA:#3CC3B4; --chrB:#5A6876; --sig:#F07A62; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-size:.86em}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.brand{font:800 1.05rem var(--f-display);color:var(--fg);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.nav ul{display:flex;gap:4px 18px;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
+.nav ul a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav ul a:hover{color:var(--fg)}
+@media (max-width:640px){.nav ul .opt{display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+#manhattan{position:absolute;inset:auto 0 26px 0;width:100%;height:190px;opacity:.85;pointer-events:none}
+.hero .wrap{position:relative;padding-block:56px 236px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:start}
+.eyebrow{font:500 .78rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:800 clamp(2.6rem,7vw,4.4rem)/1.02 var(--f-display);letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+.lede{font-size:1.12rem;color:var(--muted);max-width:60ch;margin:0 0 26px}
+.lede strong{color:var(--fg);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;font:600 .92rem var(--f-body);text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--surface);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.btn:hover{border-color:var(--accent)}
+.portrait{width:168px;height:168px;border-radius:50%;object-fit:cover;border:4px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.plot-note{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:6px;font:400 .7rem var(--f-mono);color:var(--muted)}
+@media (max-width:720px){.hero .wrap{grid-template-columns:1fr;padding-block:36px 200px}#manhattan{height:150px}.plot-note{font-size:.6rem;white-space:nowrap}.portrait{width:112px;height:112px;order:-1}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:32px;position:relative}
+.stat{background:var(--surface);padding:18px 20px}
+.stat b{display:block;font:700 1.7rem/1.1 var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted)}
+@media (max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+section{padding-block:72px 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.sec-head .num{font:500 .8rem var(--f-mono);color:var(--accent)}
+h2{font:800 clamp(1.6rem,3.4vw,2.1rem)/1.15 var(--f-display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h3{font:700 1.18rem/1.3 var(--f-display);margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0 0 14px}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px}
+.about p{max-width:64ch}
+.glance{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;align-self:start}
+.glance dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:.92rem}
+.glance dt{color:var(--muted)}
+.glance dd{margin:0;font-weight:500}
+.glance h4{font:500 .75rem var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tag{font:500 .76rem var(--f-mono);padding:4px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+@media (max-width:800px){.about{grid-template-columns:1fr}}
+
+/* featured project */
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:22px}
+.kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.label{font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.label.hl{color:var(--accent)}
+.pipeline{list-style:none;margin:22px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:s}
+.pipeline li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.86rem;line-height:1.45;position:relative;background:var(--bg)}
+.pipeline li b{display:block;font:600 .9rem var(--f-body);margin-bottom:4px}
+.pipeline li::before{counter-increment:s;content:"Step " counter(s);display:block;font:500 .68rem var(--f-mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+@media (max-width:860px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.pipeline{grid-template-columns:1fr}}
+.finding{border-left:3px solid var(--sig);padding:4px 0 4px 14px;margin:0 0 16px;max-width:70ch}
+.finding .mono{color:var(--sig)}
+
+.intro{max-width:70ch;color:var(--muted)}
+.fig{margin:0 0 18px;background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.fig img{width:100%;height:auto;border-radius:4px}
+.fig figcaption{font-size:.82rem;color:#4A5563;margin-top:8px}
+.card.wide{grid-column:1/-1}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
+.metrics .mono{white-space:nowrap}
+/* project grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;min-width:0}
+.card p{color:var(--muted);font-size:.95rem}
+.metrics{list-style:none;padding:0;margin:4px 0 16px;display:grid;gap:6px;font-size:.92rem}
+.metrics li{display:flex;gap:10px}
+.metrics li::before{content:"";flex:0 0 6px;height:6px;margin-top:.62em;border-radius:50%;background:var(--accent)}
+.stack{font:400 .78rem/1.6 var(--f-mono);color:var(--muted);margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
+.links{display:flex;gap:16px;margin-top:12px;font-size:.9rem;font-weight:600}
+.more{margin-top:18px;color:var(--muted);font-size:.95rem}
+
+/* timeline */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+@media (max-width:800px){.cols{grid-template-columns:1fr}}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 26px 22px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+.when{font:500 .78rem var(--f-mono);color:var(--accent);font-variant-numeric:tabular-nums}
+.org{color:var(--muted);font-size:.93rem;margin-bottom:8px}
+.tl ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:.93rem}
+.tl ul li{padding:0;border:0}
+.tl ul li::before{display:none}
+h4.sub{font:500 .78rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.skills{grid-template-columns:1fr}}
+.skill h3{font-size:1rem}
+.skill p{font-size:.92rem;color:var(--muted);margin:0}
+
+/* awards / certs */
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.rows li span:last-child{font:500 .8rem var(--f-mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* beyond work */
+.beyond{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center}
+.beyond-text{color:var(--muted);max-width:44ch;font-size:1.05rem;margin:0}
+.photo{margin:0;min-width:0}
+.photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);max-width:100%}
+.photo figcaption{font:500 .78rem var(--f-mono);color:var(--muted);margin-top:8px;letter-spacing:.04em}
+@media (max-width:700px){.beyond{grid-template-columns:1fr;gap:16px}}
+
+/* contact */
+.contact{margin-top:72px;background:var(--surface);border-top:1px solid var(--line)}
+.contact .wrap{padding-block:56px}
+.contact h2{margin-bottom:12px}
+.contact p{color:var(--muted);max-width:60ch}
+.email-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0}
+.email{font:500 1.1rem var(--f-mono);user-select:all;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+/* Combo: gradient header + a few project colours taken from the header gradient */
+:root{--hero-a:#0B6B72;--hero-b:#1F5FA8;--hero-c:#4B3FA0;--c-teal:#0B7A75;--c-blue:#2563A8;--c-indigo:#5B48B0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hero-a:#08414A;--hero-b:#12396A;--hero-c:#2A2466;--c-teal:#3CC3B4;--c-blue:#6AA3EC;--c-indigo:#A594F0}}
+:root[data-theme="dark"]{--hero-a:#08414A;--hero-b:#12396A;--hero-c:#2A2466;--c-teal:#3CC3B4;--c-blue:#6AA3EC;--c-indigo:#A594F0}
+:root:root:root{--chrA:rgba(255,255,255,.9);--chrB:rgba(255,255,255,.45);--sig:#FFD27A}
+.hero{background:linear-gradient(125deg,var(--hero-a) 0%,var(--hero-b) 60%,var(--hero-c) 100%);border-bottom:0;color:#FFFFFF}
+.hero h1{color:#FFFFFF}
+.hero .eyebrow{color:#BFF3EC}
+.hero .lede{color:rgba(255,255,255,.84)}
+.hero .lede strong{color:#FFFFFF}
+.hero .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45);color:#FFFFFF}
+.hero .btn:hover{background:rgba(255,255,255,.16);border-color:#FFFFFF}
+.hero .btn.primary{background:#FFFFFF;border-color:#FFFFFF;color:#0B5F66}
+.hero .portrait{border-color:rgba(255,255,255,.9);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.hero .plot-note{color:rgba(255,255,255,.7)}
+#manhattan{opacity:.55}
+.stats{box-shadow:0 10px 30px rgba(16,40,80,.08)}
+.stat:nth-child(1) b{color:var(--c-teal)}.stat:nth-child(2) b{color:var(--c-blue)}.stat:nth-child(3) b,.stat:nth-child(4) b{color:var(--c-indigo)}
+.feature{--p:var(--c-teal)}
+.feature:nth-of-type(2){--p:var(--c-blue)}.feature:nth-of-type(3){--p:var(--c-indigo)}
+.feature .label.hl{color:var(--p);background:color-mix(in srgb,var(--p) 12%,transparent);padding:3px 8px;border-radius:999px}
+.pipeline li{border-color:color-mix(in srgb,var(--p) 28%,var(--line))}
+.pipeline li::before,.feature .links a{color:var(--p)}
+.feature .finding{border-left-color:var(--p)}.feature .finding .mono{color:var(--p)}
+.feature .metrics li::before{background:var(--p)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Ali Raza<span>.</span></a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li class="opt"><a href="#experience">Experience</a></li>
+      <li class="opt"><a href="#skills">Skills</a></li>
+      <li class="opt"><a href="#beyond">Beyond work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <canvas id="manhattan" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Bioinformatics · Berlin, Germany</p>
+      <h1>Ali Raza</h1>
+      <p class="lede">I turn large biological datasets into answers. <strong>M.Sc. Bioinformatics student at Freie Universität Berlin</strong> working on multi-omics integration: gene expression, DNA methylation, mutations, GWAS and single-cell data, applied to cancer, brain development and Alzheimer's disease, with almost three years as a data analyst before that.</p>
+      <div class="cta">
+        <a class="btn primary" href="#projects">See my projects</a>
+        <a class="btn" href="ali_raza_resume.pdf" target="_blank" rel="noopener">Download CV</a>
+        <a class="btn" href="https://github.com/ar0700288" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/ali-raza1999" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+    <img class="portrait" src="data:image/jpeg;base64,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" alt="Portrait of Ali Raza" width="168" height="168">
+  </div>
+  <span class="plot-note">illustration: GWAS Manhattan plot, dashed line at p = 5×10⁻⁸</span>
+</div>
+
+<div class="wrap">
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b>386</b><span>cancer patients across 3 omics layers</span></div>
+    <div class="stat" role="listitem"><b>1.67M</b><span>cells analysed (developing brain atlas)</span></div>
+    <div class="stat" role="listitem"><b>13,214</b><span>brain nuclei (Alzheimer's)</span></div>
+    <div class="stat" role="listitem"><b>7.4M</b><span>GWAS variants after QC</span></div>
+  </div>
+
+  <section id="about">
+    <div class="sec-head"><span class="num">01</span><h2>About</h2></div>
+    <div class="about">
+      <div>
+        <p>I started in bioinformatics with a B.Sc. at the Virtual University of Pakistan, where I graduated with a Gold Medal and five merit scholarships. I then spent almost three years as a Data Analyst at Biotechnika, cleaning and modelling large healthcare datasets every day.</p>
+        <p>Now in Berlin, I work on multi-omics questions where genetics meets disease. I bring different data layers together (gene expression, DNA methylation, mutations, GWAS and single-cell data) and use statistics and machine learning to read them: which multi-omics factors predict survival in colorectal cancer and which brain cells carry Alzheimer's genetic risk.</p>
+        <p>I like clean pipelines, honest statistics and results that someone else can reproduce. All my code is public on GitHub.</p>
+      </div>
+      <aside class="glance">
+        <h4>At a glance</h4>
+        <dl>
+          <dt>Based in</dt><dd>Berlin, Germany</dd>
+          <dt>Studying</dt><dd>M.Sc. Bioinformatics, FU Berlin</dd>
+          <dt>Languages</dt><dd>English (C1), German (B1)</dd>
+          <dt>Open to</dt><dd>Working student and full-time roles</dd>
+        </dl>
+        <div class="tags">
+          <span class="tag">multi-omics integration</span><span class="tag">cancer genomics</span><span class="tag">DNA methylation</span><span class="tag">GWAS</span><span class="tag">single-cell</span>
+          <span class="tag">machine learning</span><span class="tag">NGS pipelines</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="sec-head"><span class="num">02</span><h2>Selected projects</h2></div>
+
+    <article class="feature">
+        <div class="split">
+          <div>
+            <div class="kicker"><span class="label hl">Multi-omics</span><span class="label">Group project · FU Berlin</span></div>
+            <h3>Multi-omics integration in colorectal cancer</h3>
+            <p>Combined RNA-seq, DNA methylation and mutation data from TCGA-COAD/READ to find hidden factors that predict patient survival.</p>
+            <ul class="metrics">
+              <li><span><b>386 patients</b> integrated with MOFA2 after ComBat batch correction</span></li>
+              <li><span>Cox model <b>C-index 0.732</b> and a clear split into high and low risk (<span class="mono">KM p &lt; 0.0001</span>)</span></li>
+              <li><span><b>47 of 50</b> signature genes found in single-cell data (<span class="mono">GSE132465</span>)</span></li>
+              <li><span>Top pathway: B cell-mediated immunity</span></li>
+            </ul>
+          </div>
+          <figure class="fig">
+            <img src="crc_km_risk_groups.png" alt="Kaplan-Meier curves for high and low Cox risk groups, p below 0.0001." loading="lazy" width="1500" height="1071">
+            <figcaption>Survival of high vs low risk patients from the Cox model.</figcaption>
+          </figure>
+        </div>
+        <div class="stack">R · MOFA2 · DESeq2 · minfi · ComBat · Cox regression · Random Survival Forest · XGBoost · g:Profiler</div>
+        <div class="links"><a href="https://github.com/ar0700288/Multi-omics-in-Bioinformatics/tree/main/CRC-Multiomics-Integration-Project-01" target="_blank" rel="noopener">View code and README →</a></div>
+      </article>
+
+    <article class="feature">
+      <div class="kicker"><span class="label hl">Latest</span><span class="label">Take-home assignment · Gargiulo Lab, MDC Berlin</span></div>
+      <h3>LIN28A, TTYH1 and NES co-expression in the developing human brain</h3>
+      <p class="intro">Where in early brain development are these three genes switched on together in single cells and which genes set that population apart? I worked on the first-trimester human brain atlas of Braun et al. 2023 (<i>Science</i>): <b>1,665,937 cells</b> from 26 donors aged 5 to 14 weeks.</p>
+      <ol class="pipeline">
+        <li><b>Data and QC</b>12 GB count matrix read in blocks so it runs on a 16 GB laptop. The 10x kit batch effect (PC2, 25%) is handled in the models</li>
+        <li><b>Co-expression</b>Triple-positive cells compared with the number expected by chance, within 5 sequencing-depth groups, donors as replicates</li>
+        <li><b>Population</b>8 radial glia clusters with high co-expression: 50,799 cells at 6 to 7 weeks</li>
+        <li><b>Pseudobulk</b>Counts summed per state, donor and kit</li>
+        <li><b>Markers</b>PyDESeq2 on two axes: other cell types (paired by donor) and later radial glia (kit as covariate)</li>
+      </ol>
+      <figure class="fig">
+        <img src="brain_atlas_coexpression.png" alt="Embedding of 1.67 million developing brain cells. Left: 2,395 triple-positive cells highlighted. Right: the 50,799-cell radial glia population highlighted." loading="lazy" width="1500" height="744">
+        <figcaption>All 1.67 million cells. Left: the 2,395 triple-positive cells. Right: the 50,799-cell population chosen for marker testing.</figcaption>
+      </figure>
+      <p class="finding">2,395 cells co-express all three genes and <span class="mono">81%</span> of them are radial glia. LIN28A is the limiting gene (about 1% of radial glia). <span class="mono">455</span> genes mark the population on both axes, including SALL4, DPPA4, TERT, LGR5 and HES5.</p>
+      <div class="stack">Python · AnnData · PyDESeq2 · Snakemake · conda · Jupyter</div>
+      <div class="links"><a href="https://github.com/ar0700288/Multi-omics-in-Bioinformatics/tree/main/LIN28A-TTYH1-NES-coexpression-Project-03" target="_blank" rel="noopener">View code and README →</a></div>
+    </article>
+
+    <article class="feature">
+      <div class="kicker"><span class="label hl">Featured</span><span class="label">Independent research project</span></div>
+      <h3>Genetic risk × single-cell brain states in Alzheimer's disease</h3>
+      <p class="intro">Green et al. (2024, <i>Nature</i>) named three glial states as causal drivers of Alzheimer's using gene expression alone. I tested whether those states also carry inherited genetic risk by combining the Bellenguez 2022 GWAS with single-nucleus RNA-seq.</p>
+      <ol class="pipeline">
+        <li><b>Data</b>snRNA-seq <span class="mono">GSE138852</span> (6 AD + 6 control) and Bellenguez 2022 GWAS</li>
+        <li><b>Quality control</b>13,214 nuclei in Scanpy. GWAS filtered from 21.1M to 7,356,090 variants</li>
+        <li><b>Cell types</b>Own clustering plus Allen MapMyCells labels, which match the authors for 98.2% of nuclei</li>
+        <li><b>Gene risk</b>MAGMA finds 147 significant genes, including APOE, BIN1 and TREM2</li>
+        <li><b>Cell risk</b>scDRS scores every nucleus against 1,000 random gene sets</li>
+      </ol>
+      <figure class="fig">
+        <img src="ad_scdrs_overview.png" alt="UMAP coloured by scDRS Alzheimer's risk score, UMAP of author cell types and a bar chart of mean risk by cell type with microglia highest." loading="lazy" width="1500" height="388">
+        <figcaption>Left: scDRS risk score per nucleus. Middle: cell types. Right: mean risk by cell type, microglia (mg) at the top.</figcaption>
+      </figure>
+      <p class="finding">Inherited Alzheimer's risk sits in microglia (<span class="mono">p = 0.001, z = 6.8</span>) and in no other major cell type. Mic.12, Mic.13 and Ast.10 carry no clear extra risk once APOE is removed, so they look more like a response to disease than its cause.</p>
+      <div class="stack">Python · Scanpy · MAGMA · scDRS · GWAS QC · Allen MapMyCells</div>
+      <div class="links"><a href="https://github.com/ar0700288/Multi-omics-in-Bioinformatics/tree/main/AD-glial-states-genetic-risk-Project-02" target="_blank" rel="noopener">View code and README →</a></div>
+    </article>
+
+    <div class="grid">
+      <article class="card">
+        <div class="kicker"><span class="label">Deep learning</span></div>
+        <h3>Knee osteoarthritis severity grading</h3>
+        <p>An X-ray classifier that grades knee osteoarthritis on the 5-level Kellgren-Lawrence scale and shows where the model looks.</p>
+        <ul class="metrics">
+          <li><span>ResNet-50 transfer learning in <b>PyTorch</b></span></li>
+          <li><span><b>61%</b> accuracy across 5 classes and <b>0.77 F1</b> on the most severe grade</span></li>
+          <li><span>Grad-CAM heatmaps to explain each prediction</span></li>
+        </ul>
+        <div class="stack">Python · PyTorch · ResNet-50 · Grad-CAM · scikit-learn</div>
+        <div class="links"><a href="https://github.com/ar0700288/knee-oa-grading" target="_blank" rel="noopener">View code →</a></div>
+      </article>
+
+      <article class="card">
+        <div class="kicker"><span class="label">NGS pipeline</span></div>
+        <h3>Germline variant calling and annotation (WES/WGS)</h3>
+        <p>A full workflow from raw sequencing reads to annotated variants, built around the GATK best practices.</p>
+        <ul class="metrics">
+          <li><span>Read QC and trimming with FastQC and Trimmomatic</span></li>
+          <li><span>Alignment with BWA-MEM and SAMtools then germline calling with <b>GATK</b></span></li>
+          <li><span>Annotation with VEP, ANNOVAR and SnpEff</span></li>
+        </ul>
+        <div class="stack">GATK · BWA-MEM · SAMtools · VEP · ANNOVAR · SnpEff</div>
+        <div class="links"><a href="https://github.com/ar0700288" target="_blank" rel="noopener">GitHub →</a></div>
+      </article>
+
+    </div>
+    <p class="more">All projects with code and READMEs are on GitHub, along with DNA methylation work: bisulfite-seq DMR detection and annotation in R and Illumina 450K array analysis with minfi. <a href="https://github.com/ar0700288" target="_blank" rel="noopener">github.com/ar0700288</a></p>
+  </section>
+
+  <section id="experience">
+    <div class="sec-head"><span class="num">03</span><h2>Experience and education</h2></div>
+    <div class="cols">
+      <div>
+        <h4 class="sub">Experience</h4>
+        <ul class="tl">
+          <li>
+            <div class="when">12/2021 – 08/2024</div>
+            <h3>Data Analyst</h3>
+            <div class="org">Biotechnika</div>
+            <ul>
+              <li>Cleaned and validated large medical supply datasets in Python, keeping them 100% accurate</li>
+              <li>Ran statistical analyses on product data to forecast demand for surgical tools</li>
+              <li>Combined data from health databases and cut preparation time by 25%</li>
+              <li>Found and fixed bad data in existing reports and improved data quality by 20%</li>
+            </ul>
+          </li>
+          <li>
+            <div class="when">During B.Sc.</div>
+            <h3>Event management volunteer</h3>
+            <div class="org">Virtual University of Pakistan</div>
+            <ul><li>Helped run university tours and large events and guided guests</li></ul>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="sub">Education</h4>
+        <ul class="tl">
+          <li>
+            <div class="when">10/2024 – 10/2028 (planned)</div>
+            <h3>M.Sc. Bioinformatics</h3>
+            <div class="org">Freie Universität Berlin</div>
+            <ul><li>Data science in life sciences, sequence analysis, multi-omics and machine learning</li></ul>
+          </li>
+          <li>
+            <div class="when">11/2017 – 11/2021</div>
+            <h3>B.Sc. Bioinformatics</h3>
+            <div class="org">Virtual University of Pakistan</div>
+            <ul><li>CGPA 3.71 / 4.00, Gold Medal and five merit-based scholarships</li></ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sec-head"><span class="num">04</span><h2>Skills</h2></div>
+    <div class="skills">
+      <div class="skill"><h3>Programming</h3><p>Python (Pandas, NumPy, scikit-learn, Matplotlib), R (Bioconductor, ggplot2), Git, Snakemake</p></div>
+      <div class="skill"><h3>Multi-omics</h3><p>Multi-omics integration (MOFA2), RNA-seq (DESeq2), DNA methylation (minfi, limma), mutation data, scRNA-seq (Scanpy)</p></div>
+      <div class="skill"><h3>Statistical genetics</h3><p>GWAS QC, MAGMA, scDRS, homozygosity mapping, variant filtering</p></div>
+      <div class="skill"><h3>Machine learning</h3><p>XGBoost, Random Forest, survival models, CNNs in PyTorch, transfer learning, SHAP</p></div>
+      <div class="skill"><h3>NGS</h3><p>FastQC, Trimmomatic, BWA-MEM, SAMtools, GATK, VEP, ANNOVAR, SnpEff</p></div>
+      <div class="skill"><h3>Data resources</h3><p>TCGA, GEO, Ensembl, NCBI, UniProt, PDB, KEGG, Reactome</p></div>
+    </div>
+  </section>
+
+  <section id="awards">
+    <div class="sec-head"><span class="num">05</span><h2>Awards and certifications</h2></div>
+    <div class="cols">
+      <div>
+        <h4 class="sub">Awards</h4>
+        <ul class="rows">
+          <li><span>Gold Medal, B.Sc. Bioinformatics</span><span>VU Pakistan</span></li>
+          <li><span>Five merit-based scholarships</span><span>B.Sc.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="sub">Certifications</h4>
+        <ul class="rows">
+          <li><span>Network Biology and Drug Repurposing with Multi-Omics</span><span>10/2026</span></li>
+          <li><span>NVIDIA: Fundamentals of Deep Learning</span><span>09/2026</span></li>
+          <li><span>NGS Data Analysis from Scratch</span><span>08/2026</span></li>
+          <li><span>Protein Ligand Docking and Molecular Simulation</span><span>01/2021</span></li>
+          <li><span>Advanced Technologies in Genomics and Proteomics</span><span>06/2019</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section id="beyond">
+    <div class="sec-head"><span class="num">06</span><h2>Beyond work</h2></div>
+    <div class="beyond">
+      <figure class="photo"><img src="hobby_billiards_edit.jpg" alt="Ali holding a cue beside a blue pool table" loading="lazy" width="1400" height="1050"><figcaption>Billiards</figcaption></figure>
+      <p class="beyond-text">Outside work I play snooker and billiards whenever I get the chance. A good evening for me is a few frames with friends.</p>
+    </div>
+  </section>
+</div>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">07</span><h2>Get in touch</h2></div>
+    <p>I'm open to working student and full-time roles in bioinformatics and data science, in Berlin or remote. If your team works with multi-omics or genomics data, I'd be glad to hear from you.</p>
+    <div class="email-row">
+      <span class="email" id="email">ar0700288@gmail.com</span>
+      <button class="btn" id="copy" type="button">Copy email</button>
+    </div>
+    <div class="cta">
+      <a class="btn" href="https://www.linkedin.com/in/ali-raza1999" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/ar0700288" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="foot"><span>© 2026 Ali Raza · Berlin · Last updated: December 2026</span><a href="#top">Back to top ↑</a></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  // copy email
+  var b=document.getElementById('copy');
+  b.addEventListener('click',function(){
+    var t=document.getElementById('email').textContent;
+    var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy email'},1600)};
+    var sel=function(){var r=document.createRange();r.selectNodeContents(document.getElementById('email'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press copy'};
+    try{navigator.clipboard.writeText(t).then(done,sel)}catch(e){sel()}
+  });
+
+  // decorative Manhattan plot (seeded, same every load)
+  var c=document.getElementById('manhattan'),ctx=c.getContext('2d');
+  var sizes=[248,242,198,190,181,171,159,145,138,134,135,133,114,107,102,90,83,80,59,64,47,51];
+  var peaks={2:[127,10.5],6:[47,8.6],11:[60,9.4],17:[45,8.1],19:[44,14]};
+  function rng(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
+  function draw(){
+    var cs=getComputedStyle(document.documentElement);
+    var A=cs.getPropertyValue('--chrA').trim(),B=cs.getPropertyValue('--chrB').trim(),S=cs.getPropertyValue('--sig').trim();
+    var dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+    c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    var total=sizes.reduce(function(a,b){return a+b},0),x0=0,r=rng(42),maxY=15,pad=6;
+    var n=Math.min(5200,Math.max(1600,w*3.2));
+    sizes.forEach(function(len,i){
+      var cw=w*len/total,k=Math.round(n*len/total);
+      ctx.fillStyle=i%2?B:A;
+      for(var j=0;j<k;j++){
+        var pos=r()*len,y=-Math.log10(Math.max(r(),1e-6))*0.9;
+        var p=peaks[i+1];
+        if(p){var d=Math.abs(pos-p[0]);if(d<6&&r()<0.5)y=Math.max(y,p[1]*Math.exp(-d*d/8)*(0.55+r()*0.45))}
+        var px=x0+pos/len*cw,py=h-pad-(y/maxY)*(h-2*pad);
+        ctx.beginPath();ctx.arc(px,py,1.5,0,6.283);ctx.fill();
+      }
+      var p=peaks[i+1];
+      if(p){for(var q=0;q<140;q++){var d=(r()-0.5)*14,pos2=Math.min(len,Math.max(0,p[0]+d)),y2=p[1]*Math.exp(-d*d/10)*(0.6+r()*0.4);ctx.beginPath();ctx.arc(x0+pos2/len*cw,h-pad-(y2/maxY)*(h-2*pad),1.5,0,6.283);ctx.fill()}}
+      x0+=cw;
+    });
+    var gy=h-pad-(7.3/maxY)*(h-2*pad);
+    ctx.strokeStyle=S;ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke();ctx.setLineDash([]);
+  }
+  draw();
+  var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,150)});
+  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw)}catch(e){}
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
+</body>
+</html>
